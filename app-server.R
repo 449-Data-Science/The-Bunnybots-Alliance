@@ -45,6 +45,75 @@ function(input, output, session) {
             )
     })
     
+    output$team_profile <- renderUI({
+        req(input$selected_team)
+        team <- as.character(input$selected_team)
+        dash <- "\u2013"
+        
+        name  <- team_names$name[match(team, team_names$team)]
+        stats <- filter(rankings_data(), Team == team)
+        ranked <- nrow(stats) > 0
+        
+        # Best score, qualifications and playoffs
+        games <- rbind(matches_data(), playoffs_data())
+        on_red  <- games$`Red 1` %in% team | games$`Red 2` %in% team | games$`Red 3` %in% team
+        on_blue <- games$`Blue 1` %in% team | games$`Blue 2` %in% team | games$`Blue 3` %in% team
+        scores <- c(games$`Red Score`[on_red], games$`Blue Score`[on_blue])
+        scores <- scores[!is.na(scores)]
+        
+        # Score OPR (qualifications only) and where it places
+        oprs <- oprs_all()
+        i <- match(team, oprs$Team)
+        has_opr <- !is.na(i)
+        
+        stat_card <- function(label, value, note = NULL, class = NULL) {
+            div(
+                class = paste("card team-stat", class),
+                span(class = "team-stat-label", label),
+                span(class = "team-stat-value", value),
+                if (!is.null(note)) span(class = "team-stat-label", note)
+            )
+        }
+        
+        src <- paste0("robots/", team, ".jpg")   # relative to www/
+        photo <- if (file.exists(file.path("www", src))) {
+            tags$img(src = src, alt = paste("Team", team, "robot"))
+        } else {
+            span(class = "download-note", "No robot photo yet")
+        }
+        
+        div(
+            class = "team-profile",
+            div(
+                class = "team-stats",
+                stat_card(
+                    paste("Team", team),
+                    if (is.na(name)) "Name not listed" else name,
+                    class = "wide"
+                ),
+                stat_card(
+                    "Record (W-L-T)",
+                    if (ranked) stats$`Record (W-L-T)`[1] else dash
+                ),
+                stat_card(
+                    "Ranking Points",
+                    if (ranked) stats$`Ranking Total`[1] else dash,
+                    if (ranked) paste("Rank", stats$Rank[1])
+                ),
+                stat_card(
+                    "Best Score",
+                    if (length(scores)) max(scores) else dash
+                ),
+                stat_card(
+                    "Score OPR",
+                    if (has_opr) sprintf("%.1f", oprs$Score[i]) else dash,
+                    if (has_opr) paste("Rank", sum(oprs$Score > oprs$Score[i]) + 1)
+                )
+            ),
+            div(class = "card team-photo", photo)
+        )
+    })
+    
     # A click on a team number anywhere opens that team on the Teams tab
     observeEvent(input$goto_team, {
         team <- trimws(input$goto_team$team)

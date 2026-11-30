@@ -130,6 +130,7 @@ navbarPage(
             )
         ),
         div(class = "col-12 col-lg-9",
+            uiOutput("team_profile"),
             card(
                 fill = FALSE,
                 card_header("Team Matches"),
