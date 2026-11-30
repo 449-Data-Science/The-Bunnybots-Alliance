@@ -14,6 +14,11 @@ source("R/match-details.R")
 source("R/api.R")
 source("R/api-docs.R")
 
+team_names <- if (file.exists("data/team_names.csv")) {
+    readr::read_csv("data/team_names.csv", show_col_types = FALSE)
+} else {
+    tibble(team = integer(), name = character())
+}
 
 POLL_INTERVAL <- 5000
 bunny_arena_update <- FALSE
