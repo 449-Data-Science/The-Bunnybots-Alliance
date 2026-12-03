@@ -24,8 +24,18 @@ POLL_INTERVAL <- 5000
 bunny_arena_update <- TRUE
 SNAPSHOT_URL <- Sys.getenv("SNAPSHOT_URL")   # set as a secret/env var in Connect Cloud
 
+# =============================================================================
+# Arena data
+#
+# The arena stays on the venue's private network. relay-script.R, running on a
+# laptop plugged into that network, uploads a snapshot (snapshot.rds) to S3
+# whenever something changes. Everything here reads that snapshot instead of
+# the arena itself.
+# =============================================================================
+
 last_good <- new.env()
 
+# Run fn(); on failure, return the last value that worked (or `empty`)
 or_last_good <- function(key, fn, empty) {
     tryCatch(
         { value <- fn(); assign(key, value, envir = last_good); value },
@@ -38,17 +48,46 @@ or_last_good <- function(key, fn, empty) {
 
 read_remote_snapshot <- function() {
     resp <- request(SNAPSHOT_URL) |> req_timeout(5) |> req_perform()
-    tmp <- tempfile(); writeBin(resp_body_raw(resp), tmp); readRDS(tmp)
+    tmp <- tempfile(fileext = ".rds")
+    on.exit(unlink(tmp))
+    writeBin(resp_body_raw(resp), tmp)
+    readRDS(tmp)
 }
 
-# in fetch_arena(), when bunny_arena_update is TRUE:
-snap <- or_last_good("snapshot", read_remote_snapshot, NULL)
-if (is.null(snap)) return(list(matches = empty_matches(), playoffs = empty_matches(),
-                               rankings = tibble(), alliances = tibble()))
-snap[c("matches", "playoffs", "rankings", "alliances")]
+empty_arena <- function() {
+    list(matches = empty_matches(), playoffs = empty_matches(),
+         rankings = tibble(), alliances = tibble())
+}
 
-# reactivePoll checkFunc: a cheap HEAD request; the ETag changes when the file does
-checkFunc = function() tryCatch(
-    request(SNAPSHOT_URL) |> req_method("HEAD") |> req_timeout(3) |>
-        req_perform() |> resp_header("etag"),
-    error = function(e) "offline")
+# All four tables at once. Used by arena() below and by the public API (R/api.R).
+fetch_arena <- function() {
+    if (!bunny_arena_update) {
+        return(list(
+            matches   = read_csv("data/matches.csv",   show_col_types = FALSE),
+            playoffs  = read_csv("data/playoffs.csv",  show_col_types = FALSE),
+            rankings  = read_csv("data/rankings.csv",  show_col_types = FALSE),
+            alliances = read_csv("data/alliances.csv", show_col_types = FALSE)
+        ))
+    }
+    snap <- or_last_good("snapshot", read_remote_snapshot, NULL)
+    if (is.null(snap)) return(empty_arena())
+    snap[c("matches", "playoffs", "rankings", "alliances")]
+}
+
+# Cheap change check: a HEAD request whose ETag changes whenever the relay
+# uploads a new snapshot. While offline it returns the same value, so the app
+# keeps showing the last good data instead of refetching.
+snapshot_version <- function() {
+    tryCatch(
+        request(SNAPSHOT_URL) |> req_method("HEAD") |> req_timeout(3) |>
+            req_perform() |> resp_header("etag"),
+        error = function(e) "offline"
+    )
+}
+
+# Shared by every session: one fetch per new snapshot, not one per viewer
+arena <- reactivePoll(
+    POLL_INTERVAL, session = NULL,
+    checkFunc = snapshot_version,
+    valueFunc = fetch_arena
+)
