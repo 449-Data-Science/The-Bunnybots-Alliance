@@ -22,6 +22,7 @@ team_names <- if (file.exists("data/team_names.csv")) {
 
 POLL_INTERVAL <- 5000
 bunny_arena_update <- TRUE
+SNAPSHOT_URL <- Sys.getenv("SNAPSHOT_URL")   # set as a secret/env var in Connect Cloud
 
 last_good <- new.env()
 
@@ -35,50 +36,19 @@ or_last_good <- function(key, fn, empty) {
     )
 }
 
-# One snapshot of everything the arena knows. Used by the app (below) and by
-# the public API (R/api.R).
-read_snapshot <- function(file) {
-    readr::read_csv(file.path("data", file), show_col_types = FALSE)
+read_remote_snapshot <- function() {
+    resp <- request(SNAPSHOT_URL) |> req_timeout(5) |> req_perform()
+    tmp <- tempfile(); writeBin(resp_body_raw(resp), tmp); readRDS(tmp)
 }
 
-# One snapshot of everything. Follows bunny_arena_update:
-#   FALSE -> the CSVs in data/ (never touches the network)
-#   TRUE  -> the live arena (falls back to the last good copy if it's down)
-fetch_arena <- function() {
-    if (!bunny_arena_update) {
-        return(list(
-            matches   = read_snapshot("matches.csv"),
-            playoffs  = read_snapshot("playoffs.csv"),
-            rankings  = read_snapshot("rankings.csv"),
-            alliances = read_snapshot("alliances.csv")
-        ))
-    }
-    
-    list(
-        matches   = or_last_good("matches",   function() get_matches("qualification"), empty_matches()),
-        playoffs  = or_last_good("playoffs",  function() get_matches("playoff"),       empty_matches()),
-        rankings  = or_last_good("rankings",  get_rankings,  tibble()),
-        alliances = or_last_good("alliances", get_alliances, tibble())
-    )
-}
+# in fetch_arena(), when bunny_arena_update is TRUE:
+snap <- or_last_good("snapshot", read_remote_snapshot, NULL)
+if (is.null(snap)) return(list(matches = empty_matches(), playoffs = empty_matches(),
+                               rankings = tibble(), alliances = tibble()))
+snap[c("matches", "playoffs", "rankings", "alliances")]
 
-# Live polling is only set up when the arena is the data source
-arena <- if (bunny_arena_update) {
-    reactivePoll(
-        POLL_INTERVAL, session = NULL,
-        checkFunc = function() {
-            tryCatch(
-                rlang::hash(lapply(
-                    c("/api/matches/qualification", "/api/matches/playoff",
-                      "/api/rankings", "/api/alliances"
-                      ),
-                    fetch_text
-                )),
-                error = function(e) "offline"
-            )
-        },
-        valueFunc = fetch_arena
-    )
-} else {
-    NULL
-}
+# reactivePoll checkFunc: a cheap HEAD request; the ETag changes when the file does
+checkFunc = function() tryCatch(
+    request(SNAPSHOT_URL) |> req_method("HEAD") |> req_timeout(3) |>
+        req_perform() |> resp_header("etag"),
+    error = function(e) "offline")
