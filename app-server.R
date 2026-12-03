@@ -131,6 +131,43 @@ function(input, output, session) {
         if (is.null(value)) "" else value
     }
     
+    # ---- Results tab: right-hand column ----
+    # Before alliance selection the Alliances and Playoff Results cards would be
+    # empty, so the welcome card (R/welcome.R) takes their place. A reactiveVal
+    # only signals a change when its value actually changes, so the cards are
+    # not rebuilt on every arena poll, only when the switch flips.
+    show_welcome <- reactiveVal(NULL)
+    observe(show_welcome(results_are_empty(alliances_raw(), playoffs_raw())))
+    
+    output$results_side <- renderUI({
+        req(!is.null(show_welcome()))
+        if (show_welcome()) return(welcome_card())
+        
+        tagList(
+            # Alliances
+            card(
+                class = "alliances-card",
+                card_header("Alliances"),
+                fill = FALSE,
+                card_body(
+                    fillable = FALSE,
+                    DTOutput("alliances_table")
+                )
+            ),
+            
+            # Playoffs
+            card(
+                class = "playoffs-card",
+                card_header("Playoff Results"),
+                fill = FALSE,
+                card_body(
+                    fillable = FALSE,
+                    DTOutput("playoffs_table")
+                )
+            )
+        )
+    })
+    
     output$matches_table  <- renderDT({
         match_table(matches_data(), query = query_of("matches_q"))
     })

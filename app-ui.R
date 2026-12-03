@@ -32,32 +32,11 @@ navbarPage(
                 )
             ),
             
-            # Alliances and playoffs share the right-hand column
-            tags$div(
-                class = "results-side",
-                
-                # Alliances
-                card(
-                    class = "alliances-card",
-                    card_header("Alliances"),
-                    fill = FALSE,
-                    card_body(
-                        fillable = FALSE,
-                        DTOutput("alliances_table")
-                    )
-                ),
-                
-                # Playoffs
-                card(
-                    class = "playoffs-card",
-                    card_header("Playoff Results"),
-                    fill = FALSE,
-                    card_body(
-                        fillable = FALSE,
-                        DTOutput("playoffs_table")
-                    )
-                )
-            )
+            # Right-hand column: the welcome card until alliance selection
+            # begins, then Alliances over Playoff Results (see app-server.R).
+            # The class goes on the output itself so the cards stay direct
+            # children of .results-side for the layout rules in styles.css.
+            uiOutput("results_side", class = "results-side")
         )
     ),
     tabPanel(

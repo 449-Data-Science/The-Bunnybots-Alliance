@@ -15,3 +15,6 @@ ui <- function(req) {
 
 # ".*" lets non-root paths reach `ui`; static files in www/ are served first
 shinyApp(ui, server, uiPattern = ".*")
+
+#system("ipconfig getifaddr en0")
+#shiny::runApp(host = "0.0.0.0", port = 3838)

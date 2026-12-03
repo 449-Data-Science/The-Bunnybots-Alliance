@@ -297,6 +297,8 @@ pre.api-code code { background: transparent; padding: 0; font-size: 13px; word-b
 }
 .team-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 
+
+
 /* Desktop: stats on the left, photo on the right */
 @media (min-width: 992px) {
     .team-profile { grid-template-columns: minmax(0, 1fr) auto; gap: 0.75rem; }
@@ -307,6 +309,28 @@ pre.api-code code { background: transparent; padding: 0; font-size: 13px; word-b
         height: var(--photo-h); width: calc(var(--photo-h) * 4 / 3);
     }
 }
+
+/* =========================================================
+   WELCOME CARD (Results tab, before alliance selection)
+========================================================= */
+.welcome-card { border-top: 4px solid var(--carrot); }
+.welcome-card .card-body { font-size: 15px; line-height: 1.5; }
+.welcome-card .welcome-lead { font-size: 16px; margin-bottom: 0.25rem; }
+.welcome-card h4 {
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700;
+    font-size: 1.2rem; margin: 1.1rem 0 0.4rem;
+}
+.welcome-card ul { padding-left: 1.25rem; margin-bottom: 0.25rem; }
+.welcome-card li { margin-bottom: 0.35rem; }
+.welcome-card li::marker { color: var(--carrot); }
+.welcome-card .rp-legend { margin: 0.35rem 0 0.15rem; }
+.welcome-note {
+    background: #fdf1e7; border-left: 4px solid var(--carrot); border-radius: 6px;
+    padding: 10px 12px; margin: 1.1rem 0 0.75rem;
+}
+.welcome-feedback { margin-bottom: 0; }
+.welcome-card a { color: var(--carrot); font-weight: 600; }
+.welcome-card a:hover { color: var(--ink); }
 
 /* =========================================================
    TABLETS AND PHONES (all mobile rules live here, last in the file)
