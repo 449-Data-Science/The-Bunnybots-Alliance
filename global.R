@@ -21,7 +21,7 @@ team_names <- if (file.exists("data/team_names.csv")) {
 }
 
 POLL_INTERVAL <- 5000
-bunny_arena_update <- FALSE
+bunny_arena_update <- TRUE
 
 last_good <- new.env()
 
@@ -70,7 +70,8 @@ arena <- if (bunny_arena_update) {
             tryCatch(
                 rlang::hash(lapply(
                     c("/api/matches/qualification", "/api/matches/playoff",
-                      "/api/rankings", "/api/alliances"),
+                      "/api/rankings", "/api/alliances"
+                      ),
                     fetch_text
                 )),
                 error = function(e) "offline"

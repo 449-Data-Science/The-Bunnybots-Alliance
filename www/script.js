@@ -154,10 +154,11 @@ $(document).on("click", ".team-cell", function() {
 /* ---------------------------------------------------------
    BANNER CLICK
    Clicking the title banner ("The Bunnybots Alliance: ...") goes back to the
-   Results tab, like the logo link on most sites.
+   Results tab, like the logo link on most sites. Phones show the short title
+   instead, so it is included too (the welcome card mentions this tip).
 --------------------------------------------------------- */
 
-$(document).on("click", ".brand-full", function(e) {
+$(document).on("click", ".brand-full, .brand-short", function(e) {
     e.preventDefault();   // the brand is a "#" link; don't jump the page
     $('.navbar-nav a[data-value="Results"]').first().trigger("click");
     window.scrollTo({ top: 0 });
