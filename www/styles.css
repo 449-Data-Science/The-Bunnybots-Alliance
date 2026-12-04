@@ -333,6 +333,157 @@ pre.api-code code { background: transparent; padding: 0; font-size: 13px; word-b
 .welcome-card a:hover { color: var(--ink); }
 
 /* =========================================================
+   PLAYOFFS TAB (bracket)
+   Gold / silver / bronze mark the next three matches to be played.
+========================================================= */
+:root {
+    --gold: #d4a72c;   --gold-soft: #fbf3dc;
+    --silver: #9aa6b2; --silver-soft: #eef1f4;
+    --bronze: #b8743d; --bronze-soft: #f8ece2;
+}
+.bk-hint { font-size: 13px; margin: 0 0 0.75rem; }
+.bk-swipe { display: none; }
+.bk-up-next { margin-bottom: 1rem; }
+
+/* The bracket keeps its shape and scrolls sideways on narrow screens */
+.bk-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 2px 2px 6px; }
+.bk-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(180px, 1fr)) minmax(215px, 1.15fr);
+    column-gap: 14px; row-gap: 6px;
+    min-width: 1170px;
+}
+.bk-col-head {
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 15px;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+    text-align: center; padding-bottom: 4px; border-bottom: 2px solid var(--line);
+}
+.bk-section-label {
+    font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
+    color: var(--carrot); margin-top: 8px;
+}
+.bk-cell { display: flex; flex-direction: column; justify-content: space-around; gap: 10px; min-width: 0; }
+
+/* Match boxes. --ring is the queue colour (set by .bk-q1/2/3 below). */
+.bk-match, .bk-next, .bk-game { --ring: 0 0 0 0 transparent; }
+.bk-match, .bk-next {
+    background: #fff; border: 1px solid var(--line); border-radius: 8px;
+    overflow: hidden; cursor: pointer; box-shadow: var(--ring);
+    transition: box-shadow 0.15s ease;
+}
+.bk-match:hover, .bk-next:hover,
+.bk-match:focus-visible, .bk-next:focus-visible {
+    outline: none; box-shadow: var(--ring), 0 3px 12px rgba(23, 34, 45, 0.18);
+}
+.bk-match:hover > .bk-head .bk-label, .bk-next:hover .bk-head .bk-label {
+    color: var(--carrot); text-decoration: underline;
+}
+.bk-head {
+    display: flex; align-items: center; gap: 6px; padding: 4px 8px;
+    background: var(--mist); border-bottom: 1px solid var(--line); font-size: 12.5px;
+}
+.bk-label { font-weight: 700; color: var(--ink); }
+.bk-sub { color: var(--muted); font-size: 12px; }
+.bk-badge {
+    margin-left: auto; padding: 1px 8px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+}
+.bk-next .bk-badge { margin-left: 0; }
+
+/* One alliance per line: name, teams underneath, score on the right */
+.bk-side {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 5px 8px 5px 10px; border-left: 4px solid transparent;
+}
+.bk-side + .bk-side { border-top: 1px solid var(--line); }
+.bk-red { border-left-color: var(--red); }
+.bk-blue { border-left-color: var(--blue); }
+.bk-who { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; overflow: hidden; line-height: 1.2; }
+.bk-alliance { font-weight: 600; font-size: 14px; color: var(--ink); }
+.bk-alliance.bk-tbd { font-weight: 500; font-style: italic; font-size: 13px; color: var(--muted); }
+.bk-teams {
+    font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.bk-score {
+    flex: 0 0 auto;
+    font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 19px;
+    font-variant-numeric: tabular-nums; color: var(--muted);
+}
+.bk-win .bk-alliance { font-weight: 700; }
+.bk-red.bk-win .bk-score { color: var(--red); }
+.bk-blue.bk-win .bk-score { color: var(--blue); }
+.bk-lose { opacity: 0.5; }
+.bk-foot {
+    font-size: 11.5px; color: var(--muted); padding: 3px 8px 4px;
+    border-top: 1px solid var(--line); background: #fcfcfd;
+}
+
+/* Finals */
+.bk-finals { border-top: 3px solid var(--carrot); }
+.bk-finals .bk-alliance { font-size: 15px; }
+.bk-finals .bk-score { font-size: 22px; }
+.bk-games { display: flex; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--line); }
+.bk-game {
+    flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center;
+    border: 1px solid var(--line); border-radius: 6px; padding: 2px 4px;
+    font-size: 12px; cursor: pointer; background: #fff; box-shadow: var(--ring);
+}
+.bk-game:hover .bk-game-label { color: var(--carrot); text-decoration: underline; }
+.bk-game-label { font-weight: 700; }
+.bk-game-score { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bk-red-win { color: var(--red); font-weight: 700; }
+.bk-blue-win { color: var(--blue); font-weight: 700; }
+.bk-champ-note { color: var(--ink); font-weight: 600; font-size: 12.5px; background: var(--gold-soft); }
+.bk-champ-note i { color: var(--gold); }
+
+.bk-explain {
+    font-size: 12.5px; color: var(--muted); line-height: 1.35;
+    border: 1px dashed #cfd6dd; border-radius: 8px; padding: 8px 10px;
+}
+.bk-explain strong { color: var(--ink); }
+.bk-explain p { margin: 3px 0 0; }
+
+/* Queue colours: gold = up next, silver = on deck, bronze = after that */
+.bk-q1 { --ring: 0 0 0 2px var(--gold); }
+.bk-q2 { --ring: 0 0 0 2px var(--silver); }
+.bk-q3 { --ring: 0 0 0 2px var(--bronze); }
+.bk-q1 > .bk-head, .bk-game.bk-q1 { background: var(--gold-soft); }
+.bk-q2 > .bk-head, .bk-game.bk-q2 { background: var(--silver-soft); }
+.bk-q3 > .bk-head, .bk-game.bk-q3 { background: var(--bronze-soft); }
+.bk-q1 .bk-badge { background: var(--gold); color: var(--ink); }
+.bk-q2 .bk-badge { background: var(--silver); color: #fff; }
+.bk-q3 .bk-badge { background: var(--bronze); color: #fff; }
+
+/* Up Next cards above the bracket: red | vs | blue */
+.bk-next-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; }
+.bk-next-body { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+.bk-next .bk-side { justify-content: center; border-left: 0; border-top: 3px solid transparent; padding: 8px 6px; }
+.bk-next .bk-side + .bk-side { border-top-width: 3px; }
+.bk-next .bk-red { border-top-color: var(--red); background: var(--red-soft); }
+.bk-next .bk-blue { border-top-color: var(--blue); background: var(--blue-soft); }
+.bk-next .bk-who { align-items: center; text-align: center; }
+.bk-next .bk-alliance { font-size: 16px; }
+.bk-next .bk-red .bk-alliance { color: var(--red); }
+.bk-next .bk-blue .bk-alliance { color: var(--blue); }
+.bk-next .bk-alliance.bk-tbd { color: var(--muted); font-size: 13.5px; }
+.bk-next .bk-teams { font-size: 13px; }
+.bk-vs {
+    align-self: center; padding: 0 10px; font-size: 12px; font-weight: 700;
+    text-transform: uppercase; color: var(--muted);
+}
+
+/* Champions banner (replaces Up Next once the finals are decided) */
+.bk-champion {
+    display: flex; flex-direction: row; align-items: center; gap: 14px;
+    padding: 14px 18px; margin-bottom: 1rem; border-top: 4px solid var(--gold);
+    background: linear-gradient(90deg, var(--gold-soft), #fff 70%);
+}
+.bk-champion > i { font-size: 30px; color: var(--gold); }
+.bk-champion-title { display: block; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.5rem; line-height: 1.15; }
+.bk-champion-teams { color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+
+/* =========================================================
    TABLETS AND PHONES (all mobile rules live here, last in the file)
 ========================================================= */
 @media (max-width: 991px) {
@@ -352,6 +503,12 @@ pre.api-code code { background: transparent; padding: 0; font-size: 13px; word-b
     /* Results page stacks into one column */
     .results-grid, .results-side { display: flex; flex-direction: column; gap: 1rem; width: 100%; }
     .qualification-card, .alliances-card, .playoffs-card { width: 100%; }
+    
+    /* Playoffs Bracket */
+    .bk-swipe { display: inline; }
+    .bk-next-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .bk-champion { padding: 12px 14px; }
+    .bk-champion-title { font-size: 1.3rem; }
 
     /* Search box under the card title */
     .card-header-search { align-items: stretch; }

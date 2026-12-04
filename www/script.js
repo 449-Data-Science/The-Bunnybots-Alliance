@@ -138,6 +138,31 @@ $(document).on("shown.bs.tab", function() {
     setTimeout(resizeFrame, 600);
 });
 
+/* ---------------------------------------------------------
+   BRACKET CLICK-THROUGH (Playoffs tab)
+   Any element with data-goto-match (bracket boxes, the finals
+   game chips, the Up Next cards) opens that match on the Matches
+   tab through the same goto_match input as the results tables,
+   so an unplayed match gets the usual "not played yet" notice.
+   stopPropagation keeps a click on a finals game chip from also
+   counting as a click on the finals box around it.
+--------------------------------------------------------- */
+
+$(document).on("click", "[data-goto-match]", function(e) {
+    e.stopPropagation();
+    var label = $(this).attr("data-goto-match");
+    if (!label) { return; }
+    Shiny.setInputValue("goto_match", { label: label, nonce: Date.now() }, { priority: "event" });
+});
+
+/* Keyboard users: Enter or Space on a focused box works like a click */
+$(document).on("keydown", "[data-goto-match]", function(e) {
+    if (e.key !== "Enter" && e.key !== " ") { return; }
+    e.preventDefault();
+    e.stopPropagation();
+    $(this).trigger("click");
+});
+
 
 /* ---------------------------------------------------------
    TEAM CLICK-THROUGH

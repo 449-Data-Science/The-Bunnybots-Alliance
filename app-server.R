@@ -168,6 +168,34 @@ function(input, output, session) {
         )
     })
     
+    # ---- Playoffs tab ----
+    # The tab only exists once alliance selection data has arrived. It is
+    # inserted right after Results, and taken away again if the alliances are
+    # cleared (e.g. the arena is reset). Like show_welcome above, has_alliances
+    # only signals when the answer changes, so arena polls don't re-insert it.
+    # The bracket itself is built in R/bracket.R; clicking a match box goes
+    # through input$goto_match (Match Details section below).
+    has_alliances <- reactiveVal(NULL)
+    observe(has_alliances(
+        !no_teams_yet(alliances_raw(), c("captain", "first_pick", "second_pick"))
+    ))
+    
+    playoffs_shown <- FALSE
+    observeEvent(has_alliances(), {
+        if (has_alliances() && !playoffs_shown) {
+            nav_insert("main_nav", playoffs_tab(), target = "Results", position = "after")
+            playoffs_shown <<- TRUE
+        } else if (!has_alliances() && playoffs_shown) {
+            if (identical(input$main_nav, "Playoffs")) nav_select("main_nav", "Results")
+            nav_remove("main_nav", "Playoffs")
+            playoffs_shown <<- FALSE
+        }
+    })
+    
+    output$playoff_bracket <- renderUI({
+        playoff_bracket_ui(bracket_state(alliances_raw(), playoffs_raw()))
+    })
+    
     output$matches_table  <- renderDT({
         match_table(matches_data(), query = query_of("matches_q"))
     })
