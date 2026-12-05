@@ -335,14 +335,14 @@ function(input, output, session) {
     
     output$download_qual_matches <- downloadHandler(
         filename = function() { "quals.csv" },
-        content = function(file) { write.csv(matches_data(), file, row.names = FALSE) }
+        content = function(file) { write.csv(matches_raw(), file, row.names = FALSE) }
     )
     
     output$download_playoffs <- downloadHandler(
         filename = function() { "playoffs.csv" },
         content = function(file) { 
             write.csv(
-                playoffs_data() |> select(!ends_with(" RP")), 
+                playoffs_raw() |> select(!ends_with(" RP")), 
                 file, row.names = FALSE
             ) 
         }
