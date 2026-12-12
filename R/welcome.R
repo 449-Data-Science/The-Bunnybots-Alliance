@@ -67,7 +67,7 @@ welcome_card <- function() {
                 ),
                 if (isTRUE(bunny_arena_update)) {
                     tags$li("Results, rankings and stats update on their own as matches ",
-                            "are scored, so there's no need to refresh.")
+                            "are scored—no need to refresh.")
                 }
             ),
 
@@ -83,12 +83,12 @@ welcome_card <- function() {
             div(
                 class = "welcome-note",
                 strong("Alliance selection is coming! "),
-                "Alliances and playoff results will take over this spot as soon as it begins."
+                "Alliances and playoff results will replace this as soon as it begins."
             ),
 
             p(
                 class = "welcome-feedback",
-                "Have an idea or spotted something off? Email us at ",
+                "Have an concerns, suggestions, or questons? Email us at ",
                 a(FEEDBACK_EMAIL, href = paste0("mailto:", FEEDBACK_EMAIL)),
                 ". Good luck, and happy harvesting!"
             )
