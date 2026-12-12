@@ -13,6 +13,7 @@ source("R/table-helpers.R")
 source("R/match-details.R")
 source("R/api.R")
 source("R/api-docs.R")
+source("R/field-art.R")
 
 team_names <- if (file.exists("data/team_names.csv")) {
     readr::read_csv("data/team_names.csv", show_col_types = FALSE)
@@ -21,7 +22,7 @@ team_names <- if (file.exists("data/team_names.csv")) {
 }
 
 POLL_INTERVAL <- 5000
-bunny_arena_update <- TRUE
+bunny_arena_update <- FALSE
 #cheesy_base_url <- Sys.getenv("ARENA_URL", "http://10.0.100.5:8080")
 cheesy_base_url <- Sys.getenv("ARENA_URL", "http://localhost:8080")
 SNAPSHOT_URL <- Sys.getenv("SNAPSHOT_URL")

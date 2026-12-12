@@ -325,7 +325,7 @@ function(input, output, session) {
     
     output$match_lineup    <- renderUI(match_lineup(selected_match()))
     output$match_breakdown <- renderUI(match_detail_table(selected_match()))
-    output$match_graphic   <- renderUI(match_graphic(selected_match()))
+    output$match_graphic   <- renderUI(field_art_graphic(selected_match()))
     
     # ---- API docs card (Scouting tab) ----
     # Shows the real address of this app so every example URL can be copied as-is
