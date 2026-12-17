@@ -75,7 +75,7 @@ function(input, output, session) {
             )
         }
         
-        src <- paste0("robots/", team, ".jpg")   # relative to www/
+        src <- paste0("robots/", team, ".jpeg")   # relative to www/
         photo <- if (file.exists(file.path("www", src))) {
             tags$img(src = src, alt = paste("Team", team, "robot"))
         } else {

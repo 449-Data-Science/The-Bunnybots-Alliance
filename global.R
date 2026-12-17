@@ -24,7 +24,7 @@ team_names <- if (file.exists("data/team_names.csv")) {
 POLL_INTERVAL <- 5000
 bunny_arena_update <- TRUE
 #cheesy_base_url <- Sys.getenv("ARENA_URL", "http://10.0.100.5:8080")
-cheesy_base_url <- Sys.getenv("ARENA_URL", "http://localhost:8080")
+cheesy_base_url <- Sys.getenv("ARENA_URL", "http://10.0.100.5:8080")
 SNAPSHOT_URL <- Sys.getenv("SNAPSHOT_URL")
 
 # =============================================================================

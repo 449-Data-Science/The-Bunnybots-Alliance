@@ -285,8 +285,7 @@ field_art_graphic <- function(row) {
         '<span>Faded bunny = not parked</span>',
         '</div>',
         '<div class="mg-credit">', 
-        '<span>', 'Human Art :D</span>',
-        '<span>', 'Credit: Victoria Regachuelo</span>',
+        '<span>', 'NOT Human Art >:(     Will be fixed by January 9th</span>',
         '</div>'
     ))
 }
